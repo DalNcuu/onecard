@@ -1,5 +1,9 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
+async function databaseTls(env) {
+ const ca=env.DATABASE_CA?env.DATABASE_CA.replace(/\\n/g,'\n'):await fs.readFile(path.join(__dirname,'certs','prod-ca-2021.crt'),'utf8');
+ return {rejectUnauthorized:true,ca};
+}
 
 // One active game server. A new database owner fences writes from the previous one.
 async function openStore(env = process.env) {
@@ -7,7 +11,7 @@ async function openStore(env = process.env) {
   const {Client} = require('pg');
   const url = new URL(env.DATABASE_URL);
   for (const key of ['sslmode','sslcert','sslkey','sslrootcert']) url.searchParams.delete(key);
-  const client = new Client({connectionString:url.toString(), ssl:{rejectUnauthorized:true,...(env.DATABASE_CA?{ca:env.DATABASE_CA.replace(/\\n/g,'\n')}:{})}, connectionTimeoutMillis:10000, query_timeout:10000});
+  const client = new Client({connectionString:url.toString(), ssl:await databaseTls(env), connectionTimeoutMillis:10000, query_timeout:10000});
   let broken=false, revision;
   client.on('error',()=>{broken=true;});
   await client.connect();
@@ -34,4 +38,4 @@ async function openStore(env = process.env) {
  let initial=null;try{initial=JSON.parse(await fs.readFile(file,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
  return {initial,mode:'file',async save(payload){const temp=file+'.tmp';await fs.writeFile(temp,JSON.stringify(payload),{mode:0o600});await fs.rename(temp,file);},async close(){}};
 }
-module.exports={openStore};
+module.exports={openStore,databaseTls};

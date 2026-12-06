@@ -35,7 +35,7 @@ http://localhost:3000 에 접속하세요. 같은 네트워크의 다른 기기�
 2. Supabase에서 Free 조직과 프로젝트를 만듭니다. Connect에서 **Session pooler / 5432 포트** 연결 문자열을 복사합니다. 비밀번호의 특수문자는 URL 인코딩합니다.
 3. Render에서 New → Blueprint를 선택하고 GitHub 저장소를 연결합니다. `render.yaml`은 무료 Web Service 하나를 정의하며 유료 DB나 디스크를 생성하지 않습니다.
 4. 비밀 환경 변수 `DATABASE_URL`에 연결 문자열을 입력합니다. DB 비밀번호를 코드나 채팅에 붙여넣지 마세요. Node 24와 `NODE_ENV=production`은 배포 설정에 포함됩니다.
-5. 인증서 검증 오류가 발생하면 Supabase가 제공한 신뢰할 수 있는 CA PEM을 `DATABASE_CA` 환경 변수에 넣습니다. 실제 줄바꿈 또는 `\n`을 사용할 수 있습니다. 인증서 검증을 끄지 않습니다.
+5. Supabase에서 다운로드한 공개 루트 인증서를 `certs/prod-ca-2021.crt`에 포함했습니다. 서버는 이를 자동으로 사용하며 인증서와 호스트 검증을 유지합니다. 별도 인증서가 필요한 경우 `DATABASE_CA` 환경 변수로 대체할 수 있습니다. 실제 줄바꿈 또는 `\n`을 사용할 수 있습니다. 인증서가 교체되면 새 신뢰 인증서로 갱신해야 합니다.
 6. 배포 주소의 `/healthz`가 `{"ok":true}`인지 확인하고 두 브라우저에서 입장·관전·게임을 테스트합니다. 서버를 재시작한 뒤 기존 탭으로 2분 안에 재접속해 손패와 차례가 유지되는지 확인합니다.
 
 일반 Web Service 화면을 사용하는 경우: Runtime `Node`, Build Command `npm ci`, Start Command `npm start`, Health Check `/healthz`, 인스턴스 Free를 선택하고 위 환경 변수를 설정합니다.
